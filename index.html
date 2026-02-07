@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Computing MCQ Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4CAF50;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .stat-box .number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-box .label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .quiz-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.6s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-number {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-bottom-right-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .question-text {
+            margin-top: 40px;
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+            color: #333;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fafafa;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: #667eea;
+            background: #f0f0ff;
+            transform: translateX(5px);
+        }
+
+        .option-letter {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            flex: 1;
+            color: #444;
+            font-size: 1rem;
+        }
+
+        .option.correct {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .option.correct .option-letter {
+            background: #4CAF50;
+        }
+
+        .option.wrong {
+            border-color: #f44336;
+            background: #ffebee;
+            animation: shake 0.5s ease;
+        }
+
+        .option.wrong .option-letter {
+            background: #f44336;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #e8f5e9;
+            border-left: 5px solid #4CAF50;
+            color: #2e7d32;
+        }
+
+        .feedback.wrong {
+            background: #ffebee;
+            border-left: 5px solid #f44336;
+            color: #c62828;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-text {
+            line-height: 1.5;
+        }
+
+        .correct-answer {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(0,0,0,0.1);
+            font-weight: 500;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #e0e0e0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .result-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+
+        .result-message {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8rem; }
+            .quiz-card { padding: 20px; }
+            .question-text { font-size: 1rem; }
+            .option { padding: 12px 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>☁️ Cloud Computing Quiz</h1>
+            <p>Test your knowledge with 50 MCQs based on your course materials</p>
+        </div>
+
+        <div id="quiz-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <span class="number" id="current-q">1</span>
+                    <span class="label">Current</span>
+                </div>
+                <div class="stat-box">
+                    <span class="number" id="correct-count">0</span>
+                    <span class="label">Correct</span>
+                </div>
+                <div class="stat-box">
+                    <span class="number" id="wrong-count">0</span>
+                    <span class="label">Wrong</span>
+                </div>
+                <div class="stat-box">
+                    <span class="number" id="score-percent">0%</span>
+                    <span class="label">Score</span>
+                </div>
+            </div>
+
+            <div class="quiz-card" id="question-card">
+                <div class="question-number" id="q-number">Question 1/50</div>
+                <div class="question-text" id="q-text"></div>
+                <div class="options" id="options"></div>
+                <div class="feedback" id="feedback">
+                    <div class="feedback-title" id="feedback-title"></div>
+                    <div class="feedback-text" id="feedback-text"></div>
+                    <div class="correct-answer" id="correct-answer"></div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()" disabled>
+                    ← Previous
+                </button>
+                <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>
+                    Next →
+                </button>
+            </div>
+        </div>
+
+        <div id="result-container" style="display: none;">
+            <div class="result-card">
+                <div class="result-icon" id="result-icon">🏆</div>
+                <h2 class="result-title">Quiz Completed!</h2>
+                <div class="result-score" id="final-score">0/50</div>
+                <p class="result-message" id="result-message"></p>
+                <button class="restart-btn" onclick="restartQuiz()">🔄 Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What does SaaS stand for in cloud computing?",
+                options: ["Software as a Service", "System as a Service", "Storage as a Service", "Security as a Service"],
+                correct: 0,
+                explanation: "SaaS stands for Software as a Service, where software applications are hosted by a vendor/provider and made available to customers over the internet."
+            },
+            {
+                question: "Which cloud service model provides virtualized computing resources over the internet?",
+                options: ["SaaS", "PaaS", "IaaS", "DaaS"],
+                correct: 2,
+                explanation: "IaaS (Infrastructure as a Service) provides virtualized computing resources including servers, storage, and networking over the internet."
+            },
+            {
+                question: "In the SaaS maturity model, which stage involves sporadic usage of SaaS applications with lack of standardized processes?",
+                options: ["Defined", "Managed", "Optimized", "Ad Hoc"],
+                correct: 3,
+                explanation: "Stage 1 (Ad Hoc) is characterized by limited awareness, sporadic usage, and lack of standardized processes or governance."
+            },
+            {
+                question: "What is the primary advantage of containerization over traditional virtual machines?",
+                options: ["Better security isolation", "No need for guest OS in each instance", "Higher resource consumption", "Slower deployment"],
+                correct: 1,
+                explanation: "Containers don't need a guest OS in every instance; they leverage the host OS, making them lightweight and faster to deploy."
+            },
+            {
+                question: "Which virtualization technique involves modifying the OS kernel to replace non-virtualizable instructions with hypercalls?",
+                options: ["Full virtualization", "Paravirtualization", "Hardware-assisted virtualization", "Binary translation"],
+                correct: 1,
+                explanation: "Paravirtualization modifies the guest OS kernel to use hypercalls that communicate directly with the hypervisor, improving performance."
+            },
+            {
+                question: "What is the chunk size used in Google File System (GFS)?",
+                options: ["32 MB", "64 MB", "128 MB", "256 MB"],
+                correct: 1,
+                explanation: "GFS uses a 64 MB chunk size to optimize performance for large files and reduce metadata maintained by the master."
+            },
+            {
+                question: "Which MapReduce optimization performs local reduction of repeated keys produced by the same map?",
+                options: ["Partitioner", "Combiner", "Sorter", "Reducer"],
+                correct: 1,
+                explanation: "The Combiner is a local reduce function that decreases the amount of intermediate data transferred between map and reduce phases."
+            },
+            {
+                question: "What is the primary responsibility of the cloud provider in the SaaS model according to the shared responsibility model?",
+                options: ["Securing applications only", "Securing infrastructure only", "Securing both infrastructure and applications", "Securing data only"],
+                correct: 2,
+                explanation: "In SaaS, the cloud provider is responsible for securing both the infrastructure and the applications, while users focus on their data."
+            },
+            {
+                question: "Which cloud deployment model combines public and private cloud environments?",
+                options: ["Public Cloud", "Private Cloud", "Hybrid Cloud", "Community Cloud"],
+                correct: 2,
+                explanation: "Hybrid Cloud combines public and private cloud environments, allowing data and applications to move between them."
+            },
+            {
+                question: "What does the 'P' in the CAP theorem stand for?",
+                options: ["Performance", "Partition tolerance", "Persistence", "Parallelism"],
+                correct: 1,
+                explanation: "CAP stands for Consistency, Availability, and Partition tolerance - three properties of distributed systems."
+            },
+            {
+                question: "Which AWS service provides persistent block-level storage volumes for EC2 instances?",
+                options: ["S3", "EBS", "EFS", "Glacier"],
+                correct: 1,
+                explanation: "EBS (Elastic Block Store) provides persistent block-level storage volumes suitable for database applications and file systems."
+            },
+            {
+                question: "What is the main purpose of the NameNode in Hadoop Distributed File System (HDFS)?",
+                options: ["Store actual data blocks", "Manage metadata and namespace", "Execute MapReduce jobs", "Handle data replication"],
+                correct: 1,
+                explanation: "The NameNode stores metadata including file names, locations, and directory structures, but not the actual data blocks."
+            },
+            {
+                question: "Which cloud migration strategy involves making slight modifications to applications to optimize them for the cloud environment?",
+                options: ["Rehosting", "Refactoring", "Rebuilding", "Retiring"],
+                correct: 1,
+                explanation: "Refactoring (or re-platforming) involves making slight modifications to leverage cloud-native features while retaining core functionalities."
+            },
+            {
+                question: "What is the primary function of XenStore in the Xen virtualization architecture?",
+                options: ["Execute privileged instructions", "Provide system-wide registry and naming service", "Manage virtual CPU scheduling", "Handle network I/O"],
+                correct: 1,
+                explanation: "XenStore is a Dom0 process that supports a system-wide registry and naming service implemented as hierarchical key-value storage."
+            },
+            {
+                question: "Which encryption method protects data while it is being transmitted over networks?",
+                options: ["Encryption at rest", "Encryption in transit", "End-to-end encryption", "Database encryption"],
+                correct: 1,
+                explanation: "Encryption in transit (or data in motion) secures data while being transmitted using protocols like TLS/SSL."
+            },
+            {
+                question: "What is the default replication factor for data blocks in HDFS?",
+                options: ["2", "3", "4", "5"],
+                correct: 1,
+                explanation: "HDFS replicates data blocks 3 times by default across different DataNodes for fault tolerance."
+            },
+            {
+                question: "Which service model allows developers to focus on application development without worrying about infrastructure management?",
+                options: ["IaaS", "PaaS", "SaaS", "FaaS"],
+                correct: 1,
+                explanation: "PaaS (Platform as a Service) manages the underlying infrastructure, allowing developers to focus on application development."
+            },
+            {
+                question: "What is the main advantage of using microservices architecture?",
+                options: ["Tight coupling of components", "Independent scaling and deployment of services", "Single technology stack requirement", "Monolithic structure"],
+                correct: 1,
+                explanation: "Microservices allow components to be developed, deployed, and scaled independently, providing flexibility and agility."
+            },
+            {
+                question: "Which technique does VMware use to handle sensitive but non-privileged instructions in full virtualization?",
+                options: ["Paravirtualization", "Binary translation", "Hardware-assisted virtualization", "Shadow paging"],
+                correct: 1,
+                explanation: "Full virtualization with binary translation rewrites code on the fly to replace sensitive instructions with safe emulated code."
+            },
+            {
+                question: "What is the purpose of the 'shadow page table' in virtualization?",
+                options: ["Store guest OS page tables", "Map virtual addresses to physical page frames for the MMU", "Cache frequently accessed pages", "Manage disk I/O"],
+                correct: 1,
+                explanation: "The shadow page table points to actual page frames and is used by the MMU for dynamic address translation, maintained by the VMM."
+            },
+            {
+                question: "Which Google service is described as 'a sparse, distributed, persistent multi-dimensional sorted map'?",
+                options: ["GFS", "Bigtable", "MapReduce", "Chubby"],
+                correct: 1,
+                explanation: "Bigtable is described as a sparse, distributed, persistent multi-dimensional sorted map indexed by row key, column key, and timestamp."
+            },
+            {
+                question: "What is the primary benefit of serverless computing?",
+                options: ["No servers are used", "Developers don't manage underlying infrastructure", "Higher cost for idle resources", "Requires constant server monitoring"],
+                correct: 1,
+                explanation: "Serverless doesn't mean no servers; it means the cloud provider manages the infrastructure, allowing developers to focus on code."
+            },
+            {
+                question: "In the DevOps process, what does Continuous Integration involve?",
+                options: ["Manual code testing", "Creating packaged builds of code changes as immutable images", "Deploying to production once a year", "Separate development and operations teams"],
+                correct: 1,
+                explanation: "Continuous Integration involves creating packaged builds of code changes released as immutable images where modifications require full replacement."
+            },
+            {
+                question: "Which AWS service automatically distributes incoming requests across multiple EC2 instances?",
+                options: ["Auto Scaling", "Elastic Load Balancer", "CloudWatch", "Route 53"],
+                correct: 1,
+                explanation: "Elastic Load Balancer automatically distributes incoming application traffic across multiple targets for high availability."
+            },
+            {
+                question: "What is the main challenge of x86 CPU virtualization regarding sensitive instructions?",
+                options: ["Too many privileged instructions", "Sensitive and non-privileged instructions are hard to virtualize", "Lack of memory protection", "No interrupt handling"],
+                correct: 1,
+                explanation: "The x86 architecture has sensitive instructions that can execute in user mode but behave differently, making them hard to virtualize efficiently."
+            },
+            {
+                question: "Which cloud characteristic allows resources to be scaled up or down quickly based on demand?",
+                options: ["On-demand self-service", "Rapid elasticity", "Resource pooling", "Measured service"],
+                correct: 1,
+                explanation: "Rapid elasticity enables resources to be scaled up or down quickly and automatically to meet changing demands."
+            },
+            {
+                question: "What is the purpose of the 'record append' operation in GFS?",
+                options: ["Overwrite existing data", "Allow multiple clients to append data concurrently with atomicity", "Delete records", "Sort records automatically"],
+                correct: 1,
+                explanation: "Record append allows multiple clients to append data to the same file concurrently while guaranteeing atomicity of each append."
+            },
+            {
+                question: "Which type of hypervisor runs directly on the hardware without a host operating system?",
+                options: ["Type 1 (Bare metal)", "Type 2 (Hosted)", "Hybrid", "Container"],
+                correct: 0,
+                explanation: "Type 1 hypervisors (bare metal/native) run directly on hardware, providing better performance and efficiency than Type 2."
+            },
+            {
+                question: "What is the primary use case for Amazon S3?",
+                options: ["Block storage for databases", "Object storage for large files", "In-memory caching", "Message queuing"],
+                correct: 1,
+                explanation: "S3 (Simple Storage Service) is designed for object storage, handling large objects from 1 byte to 5 TB in size."
+            },
+            {
+                question: "In MapReduce, what happens if a task crashes during execution?",
+                options: ["The entire job fails", "The task is retried on another node", "Data is lost permanently", "The system shuts down"],
+                correct: 1,
+                explanation: "MapRetry handles task crashes by retrying the task on another node, as map outputs are stored on disk for recovery."
+            },
+            {
+                question: "What is the main purpose of Chubby in Google's infrastructure?",
+                options: ["Data storage", "Distributed lock service", "MapReduce scheduling", "Network routing"],
+                correct: 1,
+                explanation: "Chubby is a persistent distributed lock service used by Bigtable to ensure at most one active master and store bootstrap locations."
+            },
+            {
+                question: "Which cloud security best practice involves implementing multi-factor authentication?",
+                options: ["Data encryption", "Identity and Access Management", "Network segmentation", "Patch management"],
+                correct: 1,
+                explanation: "IAM (Identity and Access Management) includes implementing strong authentication mechanisms like MFA to ensure authorized access."
+            },
+            {
+                question: "What is the key difference between containers and virtual machines?",
+                options: ["Containers provide better security", "Containers share the host OS kernel", "VMs are faster to start", "VMs use fewer resources"],
+                correct: 1,
+                explanation: "Containers share the host OS kernel and don't require a guest OS per instance, making them more lightweight than VMs."
+            },
+            {
+                question: "Which AWS service provides a hosted Hadoop framework for processing large datasets?",
+                options: ["EC2", "EMR", "RDS", "Redshift"],
+                correct: 1,
+                explanation: "EMR (Elastic MapReduce) supports processing large amounts of data using a hosted Hadoop running on EC2."
+            },
+            {
+                question: "What is the primary goal of the SaaS Maturity Model?",
+                options: ["Reduce software costs", "Assess and enhance capabilities in adopting SaaS solutions", "Eliminate on-premises software", "Standardize all applications"],
+                correct: 1,
+                explanation: "The SaaS Maturity Model provides a framework to help organizations assess and enhance their capabilities in adopting SaaS solutions."
+            },
+            {
+                question: "In virtualization, what does 'multiplexing' refer to?",
+                options: ["Creating one virtual object from multiple physical objects", "Creating multiple virtual objects from one physical object", "Emulating different hardware types", "Aggregating storage devices"],
+                correct: 1,
+                explanation: "Multiplexing creates multiple virtual objects from one instance of a physical object, like a processor multiplexed among processes."
+            },
+            {
+                question: "What is the main advantage of using Pig in Hadoop ecosystem?",
+                options: ["Faster than MapReduce", "Expresses sequences of MapReduce jobs with relational operators", "Requires no coding", "Only works with structured data"],
+                correct: 1,
+                explanation: "Pig expresses sequences of MapReduce jobs and provides relational operators (JOIN, GROUP BY) making it easier to write complex data flows."
+            },
+            {
+                question: "Which cloud deployment model serves a specific community or group of organizations?",
+                options: ["Public Cloud", "Private Cloud", "Hybrid Cloud", "Community Cloud"],
+                correct: 3,
+                explanation: "Community Cloud infrastructure is shared among a specific community or group with common concerns like security or compliance."
+            },
+            {
+                question: "What is the purpose of 'leases' in GFS for consistent mutation order?",
+                options: ["Limit client access time", "Grant chunk lease to primary replica for serial ordering", "Expire old data", "Allocate storage space"],
+                correct: 1,
+                explanation: "The master grants a chunk lease to a primary replica, which picks a serial order for mutations that all replicas follow."
+            },
+            {
+                question: "Which factor is NOT one of the three key factors distinguishing well-designed SaaS applications?",
+                options: ["Scalability", "Configurability", "Single-tenancy", "Multi-tenancy efficiency"],
+                correct: 2,
+                explanation: "Well-designed SaaS applications are distinguished by scalability, configurability, and multi-tenancy efficiency, not single-tenancy."
+            },
+            {
+                question: "What is the primary challenge when running HPC applications in the cloud?",
+                options: ["Lack of compute power", "Network latency and bandwidth limitations", "Too much storage", "Excessive security"],
+                correct: 1,
+                explanation: "Cloud data centers often use 1Gbps Ethernet, much slower than supercomputer networks, causing poor performance for communication-intensive codes."
+            },
+            {
+                question: "In the context of cloud storage, what does 'vendor lock-in' refer to?",
+                options: ["Free services from vendors", "Difficulty switching providers due to data transfer costs and proprietary formats", "Mandatory long-term contracts", "Open source requirements"],
+                correct: 1,
+                explanation: "Vendor lock-in occurs when switching to another provider is costly due to large data volumes to transfer and proprietary service formats."
+            },
+            {
+                question: "What is the main purpose of Spark's 'resilient distributed datasets' (RDDs)?",
+                options: ["Permanent storage on disk", "Cached in-memory data that can be rebuilt on failure", "Real-time streaming only", "Database transactions"],
+                correct: 1,
+                explanation: "RDDs are cached in memory for iterative jobs but can be rebuilt on failure, providing fault tolerance without replication."
+            },
+            {
+                question: "Which AWS component automatically handles deployment, capacity provisioning, and load balancing?",
+                options: ["CloudFormation", "Elastic Beanstalk", "OpsWorks", "CodeDeploy"],
+                correct: 1,
+                explanation: "Elastic Beanstalk automatically handles deployment, capacity provisioning, load balancing, auto-scaling, and application monitoring."
+            },
+            {
+                question: "What is the primary characteristic of a 'cloud native' application?",
+                options: ["Runs only on private clouds", "Developed specifically to work in cloud environments with microservices", "Requires manual scaling", "Uses monolithic architecture"],
+                correct: 1,
+                explanation: "Cloud native applications are developed from the outset to work in cloud environments, using microservices, containers, and DevOps practices."
+            },
+            {
+                question: "In the shared responsibility model, who is responsible for security 'in' the cloud?",
+                options: ["Cloud provider only", "Customer only", "Both equally", "Third-party auditors"],
+                correct: 1,
+                explanation: "The cloud provider handles security 'of' the cloud (infrastructure), while the customer is responsible for security 'in' the cloud (their data and applications)."
+            },
+            {
+                question: "What is the main advantage of using Hive over raw MapReduce?",
+                options: ["Better performance", "SQL-like query language and table schemas", "No need for Hadoop", "Real-time processing"],
+                correct: 1,
+                explanation: "Hive provides a relational database built on Hadoop with SQL-like query language, making it easier for analysts to query large datasets."
+            },
+            {
+                question: "Which technique allows a VMM to run in a new root mode below ring 0 on x86 processors?",
+                options: ["Binary translation", "Paravirtualization", "Hardware-assisted virtualization (Intel VT-x)", "Shadow paging"],
+                correct: 2,
+                explanation: "Hardware-assisted virtualization like Intel VT-x provides a new CPU execution mode allowing the VMM to run in root mode below ring 0."
+            },
+            {
+                question: "What is the primary purpose of the 'Combiner' in MapReduce?",
+                options: ["Sort data before reducing", "Perform local aggregation to reduce network traffic", "Split data into chunks", "Replicate data for fault tolerance"],
+                correct: 1,
+                explanation: "The Combiner performs local aggregation (like summing counts) on map outputs before sending to reducers, decreasing intermediate data transfer."
+            },
+            {
+                question: "Which of the following is NOT a valid cloud migration strategy?",
+                options: ["Rehosting", "Refactoring", "Replicating", "Retiring"],
+                correct: 2,
+                explanation: "Valid cloud migration strategies are Rehosting, Refactoring, Rebuilding, and Retiring/Replacing. 'Replicating' is not a standard migration strategy."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let answered = new Array(questions.length).fill(false);
+        let userAnswers = new Array(questions.length).fill(null);
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('q-number').textContent = `Question ${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('q-text').textContent = q.question;
+            document.getElementById('current-q').textContent = currentQuestion + 1;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.onclick = () => selectOption(index);
+                div.innerHTML = `
+                    <div class="option-letter">${letters[index]}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                optionsDiv.appendChild(div);
+            });
+
+            // Restore previous answer state
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback';
+            
+            if (answered[currentQuestion]) {
+                const options = document.querySelectorAll('.option');
+                options.forEach((opt, idx) => {
+                    opt.classList.add('disabled');
+                    opt.onclick = null;
+                    if (idx === q.correct) {
+                        opt.classList.add('correct');
+                    } else if (idx === userAnswers[currentQuestion] && idx !== q.correct) {
+                        opt.classList.add('wrong');
+                    }
+                });
+                showFeedback(userAnswers[currentQuestion] === q.correct, q);
+            } else {
+                document.getElementById('next-btn').disabled = true;
+            }
+
+            updateProgress();
+            updateNavButtons();
+        }
+
+        function selectOption(index) {
+            if (answered[currentQuestion]) return;
+            
+            const q = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const isCorrect = index === q.correct;
+            
+            answered[currentQuestion] = true;
+            userAnswers[currentQuestion] = index;
+            
+            if (isCorrect) correctAnswers++;
+            else wrongAnswers++;
+            
+            options.forEach((opt, idx) => {
+                opt.classList.add('disabled');
+                opt.onclick = null;
+                if (idx === q.correct) {
+                    opt.classList.add('correct');
+                } else if (idx === index && !isCorrect) {
+                    opt.classList.add('wrong');
+                }
+            });
+            
+            showFeedback(isCorrect, q);
+            updateStats();
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function showFeedback(isCorrect, q) {
+            const feedback = document.getElementById('feedback');
+            const title = document.getElementById('feedback-title');
+            const text = document.getElementById('feedback-text');
+            const correctAnswer = document.getElementById('correct-answer');
+            
+            feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+            
+            if (isCorrect) {
+                title.innerHTML = '✅ Correct!';
+                text.textContent = 'Great job! You selected the right answer.';
+            } else {
+                title.innerHTML = '❌ Incorrect';
+                text.textContent = q.explanation;
+                const letters = ['A', 'B', 'C', 'D'];
+                correctAnswer.innerHTML = `<strong>Correct Answer:</strong> ${letters[q.correct]}) ${q.options[q.correct]}`;
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('correct-count').textContent = correctAnswers;
+            document.getElementById('wrong-count').textContent = wrongAnswers;
+            const percent = Math.round((correctAnswers / questions.length) * 100);
+            document.getElementById('score-percent').textContent = percent + '%';
+        }
+
+        function updateProgress() {
+            const percent = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = percent + '%';
+        }
+
+        function updateNavButtons() {
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+            document.getElementById('next-btn').textContent = 
+                currentQuestion === questions.length - 1 ? 'Finish →' : 'Next →';
+        }
+
+        function nextQuestion() {
+            if (currentQuestion === questions.length - 1) {
+                showResults();
+            } else {
+                currentQuestion++;
+                loadQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('result-container').style.display = 'block';
+            
+            const score = correctAnswers;
+            document.getElementById('final-score').textContent = `${score}/${questions.length}`;
+            
+            const percent = (score / questions.length) * 100;
+            let message, icon;
+            
+            if (percent >= 90) {
+                message = 'Outstanding! You have excellent knowledge of cloud computing! 🌟';
+                icon = '🏆';
+            } else if (percent >= 75) {
+                message = 'Great job! You have a solid understanding of cloud concepts. 👏';
+                icon = '🥈';
+            } else if (percent >= 60) {
+                message = 'Good effort! Review the topics you missed to improve further. 📚';
+                icon = '🥉';
+            } else {
+                message = 'Keep learning! Review the course materials and try again. 💪';
+                icon = '📖';
+            }
+            
+            document.getElementById('result-message').textContent = message;
+            document.getElementById('result-icon').textContent = icon;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            answered = new Array(questions.length).fill(false);
+            userAnswers = new Array(questions.length).fill(null);
+            
+            document.getElementById('quiz-container').style.display = 'block';
+            document.getElementById('result-container').style.display = 'none';
+            
+            updateStats();
+            loadQuestion();
+        }
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+</html>
